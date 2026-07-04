@@ -26,6 +26,7 @@ jobs:
             tag: latest
             cache-scope: kernel
             xcover-ref: main
+            make-var: BUILD_IMAGE
             pr-branch: chore/bump-xcover-build-digest
             pr-title: "chore: bump xcover-build digest"
           - name: userspace
@@ -33,6 +34,7 @@ jobs:
             tag: userspace
             cache-scope: userspace
             xcover-ref: userspace
+            make-var: BUILD_IMAGE_USERSPACE
             pr-branch: chore/bump-xcover-build-userspace-digest
             pr-title: "chore: bump xcover-build userspace digest"
 
@@ -85,7 +87,11 @@ jobs:
 
       - name: Update Makefile
         run: |
-          sed -i "s|^BUILD_IMAGE :=.*|BUILD_IMAGE := ghcr.io/maxgio92/xcover-build@${{ steps.build.outputs.digest }}|" xcover/Makefile
+          # Whitespace-tolerant and variable-scoped: matches column-aligned
+          # assignments (e.g. "BUILD_IMAGE_USERSPACE :=") and bumps only the
+          # variable this matrix leg owns.
+          sed -i -E "s|^(${{ matrix.make-var }}[[:space:]]*:=).*|\1 ghcr.io/maxgio92/xcover-build@${{ steps.build.outputs.digest }}|" xcover/Makefile
+          git -C xcover --no-pager diff --exit-code Makefile && echo "WARNING: ${{ matrix.make-var }} unchanged (pattern mismatch or already current)" || true
 
       - name: Open PR
         uses: peter-evans/create-pull-request@c5a7806660adbe173f04e3e038b0ccdcd758773c # v6
