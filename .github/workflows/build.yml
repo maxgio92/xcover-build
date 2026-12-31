@@ -33,7 +33,7 @@ jobs:
             dockerfile: Dockerfile.usermode
             tag: userspace
             cache-scope: userspace
-            xcover-ref: userspace
+            xcover-ref: main
             make-var: BUILD_IMAGE_USERSPACE
             pr-branch: chore/bump-xcover-build-userspace-digest
             pr-title: "chore: bump xcover-build userspace digest"
